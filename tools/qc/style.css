@@ -1,0 +1,187 @@
+/* tools/qc/style.css - QC 管制圖專屬樣式 */
+
+.qc-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  background: var(--bg-main);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1.25rem;
+}
+
+.qc-setting-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.qc-setting-block label.block-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.qc-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.qc-rules-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.25rem;
+}
+
+.qc-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.qc-check-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.qc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.qc-kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.qc-kpi-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.qc-kpi-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.qc-kpi-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.qc-chart-container {
+  position: relative;
+  width: 100%;
+  height: 380px;
+}
+
+.qc-mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg-main);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.qc-input-table-wrap {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.qc-input-table-wrap .table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.qc-input-table-wrap input.form-control {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.84rem;
+}
+
+.qc-detail-table-wrap {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.qc-detail-table-wrap .table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.row-excluded {
+  opacity: 0.55;
+  background-color: #f1f5f9;
+}
+
+.row-invalid {
+  background-color: var(--danger-bg);
+}
+
+.badge-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge-excluded {
+  background-color: #e2e8f0;
+  color: var(--text-secondary);
+}
+
+.qc-anomaly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.qc-anomaly-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+}
+
+.qc-anomaly-item.level-danger {
+  background: var(--danger-bg);
+  border-color: #f5c6cb;
+  color: #842029;
+}
+
+.qc-anomaly-item.level-warning {
+  background: var(--warning-bg);
+  border-color: #ffeeba;
+  color: #664d03;
+}
+
+.qc-actions-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

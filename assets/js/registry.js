@@ -45,5 +45,16 @@ export const TOOLS_REGISTRY = [
     badge: '新功能',
     status: 'ready',
     updatedAt: '2026-11-20'
+  },
+  {
+    id: 'qc-control-chart',
+    title: 'QC 管制圖',
+    category: 'stats',
+    categoryName: '數據統計',
+    description: '品管回收率與濃度管制圖、Mean ± 2SD/3SD 與自訂界線、基準期與單點排除、趨勢異常自動偵測與 PNG/Excel 匯出。',
+    url: './tools/qc/index.html',
+    badge: '新功能',
+    status: 'ready',
+    updatedAt: '2026-12-04'
   }
 ];

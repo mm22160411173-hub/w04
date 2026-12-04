@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QC 管制圖 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="../../assets/css/global.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="./style.css">
+  <!-- Chart.js 支援圖表繪製 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS 支援 Excel 讀取與下載 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="navbar">
+    <a href="../../index.html" class="navbar-brand">
+      <span class="icon">🧪</span>
+      <span>實驗室工具箱</span>
+    </a>
+    <a href="../../index.html" class="btn btn-secondary btn-sm">← 返回工具箱首頁</a>
+  </header>
+
+  <main class="app-container">
+    <!-- 1. 工具標題與快速操作列 -->
+    <div class="tool-header-bar">
+      <div class="tool-title-group">
+        <h1>📈 QC 管制圖</h1>
+        <p>支援多組別品管回收率／濃度監控、統計與自訂管制界線、基準期與單點排除，以及異常趨勢自動偵測。</p>
+      </div>
+      <div class="qc-actions-group">
+        <button id="btnLoadSample" class="btn btn-outline">
+          💡 載入範例資料
+        </button>
+        <button id="btnClearAll" class="btn btn-danger">
+          🗑️ 清除全部資料
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. 篩選、界線與格式設定區 -->
+    <section class="card" aria-label="篩選與管制界線設定">
+      <div class="qc-settings-grid">
+        <!-- 組別篩選 -->
+        <div class="qc-setting-block">
+          <label class="block-title" for="filterQcSample">QC 樣品類型篩選</label>
+          <select id="filterQcSample" class="form-control"></select>
+        </div>
+        <div class="qc-setting-block">
+          <label class="block-title" for="filterElement">分析元素／項目篩選</label>
+          <select id="filterElement" class="form-control"></select>
+        </div>
+
+        <!-- 管制界線模式 -->
+        <div class="qc-setting-block">
+          <label class="block-title" for="limitModeSelect">管制界線計算模式</label>
+          <select id="limitModeSelect" class="form-control">
+            <option value="stat" selected>統計管制界線 (Mean ± 2SD / 3SD)</option>
+            <option value="custom">自訂固定界線 (允收上下限)</option>
+            <option value="both">兩者並存／疊加顯示</option>
+          </select>
+        </div>
+
+        <!-- 自訂上下限 -->
+        <div class="qc-setting-block" id="customLimitBlock">
+          <label class="block-title">自訂允收上下限（LCL ~ UCL）</label>
+          <div class="qc-inline-row">
+            <input type="number" id="customLowerInput" class="form-control" value="90" step="any" style="width: 90px;" aria-label="自訂下限">
+            <span>~</span>
+            <input type="number" id="customUpperInput" class="form-control" value="110" step="any" style="width: 90px;" aria-label="自訂上限">
+          </div>
+        </div>
+
+        <!-- 基準期設定 -->
+        <div class="qc-setting-block">
+          <label class="block-title" for="baselineModeSelect">基準期設定</label>
+          <div class="qc-inline-row">
+            <select id="baselineModeSelect" class="form-control" style="flex: 1; min-width: 130px;">
+              <option value="all" selected>全部有效資料</option>
+              <option value="firstN">指定前 N 筆為基準期</option>
+            </select>
+            <input type="number" id="baselineNInput" class="form-control" value="20" min="2" step="1" style="width: 75px; display: none;" aria-label="基準期筆數 N">
+          </div>
+        </div>
+
+        <!-- 數值格式 -->
+        <div class="qc-setting-block">
+          <label class="block-title" for="decimalSelect">數值顯示格式</label>
+          <div class="qc-inline-row">
+            <select id="decimalSelect" class="form-control" style="width: auto;">
+              <option value="1">1 位小數</option>
+              <option value="2" selected>2 位小數 (建議)</option>
+              <option value="3">3 位小數</option>
+              <option value="4">4 位小數</option>
+              <option value="5">5 位小數</option>
+              <option value="6">6 位小數</option>
+            </select>
+            <label class="qc-check-label">
+              <input type="checkbox" id="sciNotationCheck">
+              科學記號
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 異常判定規則開關 -->
+      <div>
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);">異常與趨勢判定規則：</span>
+        <div class="qc-rules-list">
+          <label class="qc-check-label">
+            <input type="checkbox" id="rule3sdCheck" checked>
+            超出 ±3SD / 自訂界線（失控）
+          </label>
+          <label class="qc-check-label">
+            <input type="checkbox" id="rule2sdCheck" checked>
+            超出 ±2SD（警告）
+          </label>
+          <label class="qc-check-label">
+            <input type="checkbox" id="ruleShiftCheck" checked>
+            連續 7 點位於中心線同側（偏移）
+          </label>
+          <label class="qc-check-label">
+            <input type="checkbox" id="ruleTrendCheck" checked>
+            連續 6 點單調上升或下降（趨勢）
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主工作區：左側輸入、右側圖表與結果 -->
+    <div class="tool-workspace">
+
+      <!-- === 左側：資料輸入區 === -->
+      <div>
+        <!-- 檔案上傳與欄位對應 -->
+        <div class="card">
+          <div class="card-header">
+            <h3>1. 匯入檔案或貼上資料</h3>
+          </div>
+          <div id="dropzone" class="dropzone">
+            <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">📂</div>
+            <div style="font-weight: 500;">拖曳 CSV / Excel 檔案至此，或點擊選取</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">支援 .csv, .xlsx, .xls（純本機解析，不上傳雲端）</div>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
+          </div>
+
+          <!-- 欄位對應區（上傳含標頭檔案時顯示） -->
+          <div id="mappingPanel" style="display: none;">
+            <div style="font-size: 0.82rem; font-weight: 600; margin-top: 0.75rem; color: var(--text-secondary);">欄位自動對應確認：</div>
+            <div class="qc-mapping-grid">
+              <div>
+                <label class="form-label" for="mapDate">日期 / 批次欄</label>
+                <select id="mapDate" class="form-control"></select>
+              </div>
+              <div>
+                <label class="form-label" for="mapValue">數值 / 回收率欄 *</label>
+                <select id="mapValue" class="form-control"></select>
+              </div>
+              <div>
+                <label class="form-label" for="mapQcSample">QC 樣品欄</label>
+                <select id="mapQcSample" class="form-control"></select>
+              </div>
+              <div>
+                <label class="form-label" for="mapElement">元素 / 項目欄</label>
+                <select id="mapElement" class="form-control"></select>
+              </div>
+            </div>
+            <button id="btnApplyMapping" class="btn btn-primary btn-sm" style="margin-top: 0.6rem; width: 100%;">套用欄位並載入</button>
+          </div>
+
+          <!-- 剪貼簿貼上 -->
+          <div style="margin-top: 1rem;">
+            <label class="form-label" for="pasteTextarea">或直接貼上 Excel / CSV 文字：</label>
+            <textarea id="pasteTextarea" class="form-control mono" rows="3" placeholder="日期, QC樣品, 元素, 回收率&#10;2026-08-01, LCS, Pb, 99.7"></textarea>
+            <button id="btnParsePaste" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;">📋 解析貼上文字</button>
+          </div>
+        </div>
+
+        <!-- 手動輸入表格 -->
+        <div class="card">
+          <div class="card-header">
+            <h3>2. 手動編輯數據</h3>
+            <button id="btnAddRow" class="btn btn-outline btn-sm">➕ 新增一列</button>
+          </div>
+          <div class="qc-input-table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>日期 / 批次</th>
+                  <th>QC 樣品</th>
+                  <th>元素</th>
+                  <th>數值</th>
+                  <th style="width: 44px;"></th>
+                </tr>
+              </thead>
+              <tbody id="inputTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- === 右側：統計摘要、圖表與明細 === -->
+      <div>
+        <!-- 警示訊息區 -->
+        <div id="validationAlert" class="alert alert-warning" style="display: none;"></div>
+
+        <!-- 關鍵摘要卡片 -->
+        <div class="qc-summary-grid">
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">有效樣本數 (N)</div>
+            <div class="qc-kpi-value" id="kpiCount">0</div>
+            <div class="qc-kpi-sub" id="kpiCountSub">基準點：0｜排除：0</div>
+          </div>
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">平均值 (Mean)</div>
+            <div class="qc-kpi-value" id="kpiMean">-</div>
+            <div class="qc-kpi-sub" id="kpiCenterSub">中心線 CL</div>
+          </div>
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">標準差 (SD) / %RSD</div>
+            <div class="qc-kpi-value" id="kpiSd">-</div>
+            <div class="qc-kpi-sub" id="kpiRsdSub">%RSD：-</div>
+          </div>
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">±2SD 警告界線</div>
+            <div class="qc-kpi-value" id="kpi2Sd" style="font-size: 1rem;">-</div>
+            <div class="qc-kpi-sub">LWL ~ UWL</div>
+          </div>
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">±3SD 管制界線</div>
+            <div class="qc-kpi-value" id="kpi3Sd" style="font-size: 1rem;">-</div>
+            <div class="qc-kpi-sub">LCL ~ UCL</div>
+          </div>
+          <div class="qc-kpi-card">
+            <div class="qc-kpi-label">允收合格率</div>
+            <div class="qc-kpi-value" id="kpiPassRate">-</div>
+            <div class="qc-kpi-sub" id="kpiAnomalyCount">異常：0 筆</div>
+          </div>
+        </div>
+
+        <!-- 圖表可視化區 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>📊 QC 管制圖</h3>
+              <span id="chartSubtitle" style="font-size: 0.8rem; color: var(--text-secondary);">尚未載入數據</span>
+            </div>
+            <button id="btnDownloadPng" class="btn btn-primary btn-sm">🖼️ 下載圖表 (PNG)</button>
+          </div>
+          <div class="qc-chart-container">
+            <canvas id="qcChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 異常警示摘要 -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🚨 異常與趨勢警示摘要</h3>
+          </div>
+          <div id="anomalySummaryBox" class="qc-anomaly-list">
+            <div class="alert alert-info" style="margin-bottom: 0;">請載入範例資料或匯入數據以檢視品管判定結果。</div>
+          </div>
+        </div>
+
+        <!-- 明細數據表格與匯出 -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 檢驗明細與單點排除</h3>
+            <div class="qc-actions-group">
+              <button id="btnCopySummary" class="btn btn-secondary btn-sm">📄 一鍵複製摘要</button>
+              <button id="btnExportExcel" class="btn btn-outline btn-sm">📥 匯出 Excel</button>
+              <button id="btnExportCsv" class="btn btn-secondary btn-sm">📥 匯出 CSV</button>
+            </div>
+          </div>
+          <div class="table-responsive qc-detail-table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 68px;">排除計算</th>
+                  <th>序號</th>
+                  <th>日期 / 批次</th>
+                  <th>QC 樣品</th>
+                  <th>元素</th>
+                  <th>數值</th>
+                  <th>Z-score</th>
+                  <th>狀態</th>
+                  <th>觸發規則</th>
+                </tr>
+              </thead>
+              <tbody id="detailTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
